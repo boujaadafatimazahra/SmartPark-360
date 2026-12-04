@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+paho-mqtt
+psycopg[binary]
+pandas
+scikit-learn
+joblib
+requests
+python-dotenv
+pytest
+httpx

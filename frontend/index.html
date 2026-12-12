@@ -1,16 +1,19 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-<link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-/>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartPark 360 — Control Center</title>
+    <title>SmartPark 360 — Tableau de bord</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -18,53 +21,58 @@
     <header class="topbar">
         <div class="brand">
             <h1>SMARTPARK <span>360</span></h1>
-            <p>INTELLIGENT PARKING MANAGEMENT</p>
+            <p>GESTION INTELLIGENTE DU STATIONNEMENT</p>
         </div>
 
         <div class="system-status">
             <span id="status-indicator" class="status-dot"></span>
-            <span id="status-text">Vérification du système...</span>
+            <span id="status-text">Vérification de la connexion...</span>
         </div>
     </header>
 
     <main class="dashboard">
+
         <section class="parking-section">
             <div class="section-header">
                 <div>
-                    <span class="eyebrow">LIVE MONITORING</span>
-                    <h2>Parking Overview</h2>
-                    <p>Surveillance des 50 places en temps réel</p>
+                    <span class="eyebrow">SUPERVISION DU PARKING</span>
+                    <h2>Vue d'ensemble du parking</h2>
+                    <p>Disponibilité des 50 places en temps réel</p>
                 </div>
-                <span class="live-tag">● LIVE</span>
+
+                <span class="live-tag">● EN DIRECT</span>
             </div>
 
             <div id="alerte-parking" class="alerte-parking" hidden></div>
+
             <div class="carte-section">
-                <h3>📍 Localisation du parking</h3>
-                <p>Carte interactive — Leaflet & OpenStreetMap</p>
+                <h3>Localisation du parking</h3>
                 <div id="carte-parking"></div>
             </div>
+
             <div class="parking-viewport">
                 <div id="parking-3d"></div>
                 <div id="parking-grid" hidden></div>
             </div>
 
             <div class="legende">
-                <span><i class="legend-dot free"></i> Libre</span>
-                <span><i class="legend-dot busy"></i> Occupée</span>
-                <span><i class="legend-dot road"></i> Circulation</span>
+                <span><i class="legend-dot free"></i> Place libre</span>
+                <span><i class="legend-dot busy"></i> Place occupée</span>
+                <span><i class="legend-dot road"></i> Voie de circulation</span>
             </div>
         </section>
 
         <aside class="control-panel">
+
             <div class="panel-heading">
-                <span class="eyebrow">SYSTEM OVERVIEW</span>
-                <h2>Control Center</h2>
+                <span class="eyebrow">INDICATEURS ET ANALYSES</span>
+                <h2>Tableau de bord</h2>
             </div>
 
             <section class="stats">
+
                 <div class="stat-card">
-                    <h3>Total des places</h3>
+                    <h3>Capacité totale</h3>
                     <p id="total">--</p>
                 </div>
 
@@ -77,62 +85,76 @@
                     <h3>Places occupées</h3>
                     <p id="occupees">--</p>
                 </div>
+
             </section>
 
             <section class="graph-section">
-                <h2>Évolution de l'occupation</h2>
+                <h2>Évolution de l'occupation en temps réel</h2>
                 <canvas id="occupationChart"></canvas>
             </section>
+
             <section class="ai-prediction">
-    <h2>AI Occupancy Forecast</h2>
-    <p>Random Forest — Next Hour Prediction</p>
 
-    <div class="ai-grid">
-        <div class="ai-stat">
-            <span>Dernière occupation horaire</span>
-            <h3 id="ai-current">--</h3>
-        </div>
+                <h2>Prévision d'occupation</h2>
+                <p>Disponibilité estimée pour la prochaine heure</p>
 
-        <div class="ai-stat">
-            <span>Occupation prédite</span>
-            <h3 id="ai-predicted">--</h3>
-        </div>
+                <div class="ai-grid">
 
-        <div class="ai-stat">
-            <span>Places libres prévues</span>
-            <h3 id="ai-free">--</h3>
-        </div>
+                    <div class="ai-stat">
+                        <span>Dernière occupation relevée</span>
+                        <h3 id="ai-current">--</h3>
+                    </div>
 
-        <div class="ai-stat">
-            <span>Taux d'occupation prévu</span>
-            <h3 id="ai-rate">--</h3>
-        </div>
-    </div>
+                    <div class="ai-stat">
+                        <span>Occupation prévue</span>
+                        <h3 id="ai-predicted">--</h3>
+                    </div>
 
-    <p id="ai-message">En attente de prédiction...</p>
-    <div class="ai-chart">
-    <h3>Prédiction IA vs Réalité</h3>
-    <canvas id="aiComparisonChart"></canvas>
-    <p id="ai-mae">Erreur moyenne : --</p>
-</div>
-</section>
+                    <div class="ai-stat">
+                        <span>Places libres prévues</span>
+                        <h3 id="ai-free">--</h3>
+                    </div>
+
+                    <div class="ai-stat">
+                        <span>Taux d'occupation prévu</span>
+                        <h3 id="ai-rate">--</h3>
+                    </div>
+
+                </div>
+
+                <p id="ai-message">En attente de prévision...</p>
+
+                <div class="ai-chart">
+                    <h3>Suivi des prévisions</h3>
+                    <canvas id="aiComparisonChart"></canvas>
+                    <p id="ai-mae">Écart moyen de prévision : --</p>
+                </div>
+
+            </section>
+
             <section class="historique-section">
-                <h2>Activité IoT récente</h2>
+                <h2>Dernières arrivées et derniers départs</h2>
                 <div id="liste-evenements"></div>
             </section>
+
         </aside>
+
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <script src="script.js"></script>
+
     <script type="importmap">
-{
-    "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+        }
     }
-}
-</script>
+    </script>
+
     <script type="module" src="parking3d.js"></script>
+
 </body>
 </html>

@@ -1,7 +1,13 @@
+
 const API_URL = "http://127.0.0.1:8000";
 
+// Couleurs des graphiques adaptées au thème sombre
+Chart.defaults.color = "#a8bec5";
+Chart.defaults.borderColor = "rgba(140, 166, 174, 0.15)";
+Chart.defaults.font.family = "Inter, Arial, sans-serif";
+
 // =====================================
-// 1. ACTUALISATION DU DASHBOARD
+// 1. ACTUALISATION DU TABLEAU DE BORD
 // =====================================
 
 async function actualiserDashboard() {
@@ -36,11 +42,11 @@ async function actualiserDashboard() {
 
             if (taux >= 80) {
                 alerte.textContent =
-                    `⚠️ Parking presque complet : ${taux.toFixed(1)}% d'occupation`;
+                    `⚠️ Parking presque complet : ${taux.toFixed(1)} % d'occupation`;
             }
         }
 
-        console.log("Dashboard actualisé :", donnees);
+        console.log("Tableau de bord actualisé :", donnees);
 
     } catch (erreur) {
         console.error("Erreur :", erreur);
@@ -48,7 +54,6 @@ async function actualiserDashboard() {
 }
 
 actualiserDashboard();
-
 
 
 // =====================================
@@ -145,6 +150,7 @@ async function actualiserPlaces() {
 
 actualiserPlaces();
 
+
 // =====================================
 // 3. GRAPHIQUE EN TEMPS RÉEL
 // =====================================
@@ -166,10 +172,41 @@ const graphique = new Chart(contexte, {
     },
     options: {
         responsive: true,
+
+        plugins: {
+            legend: {
+                labels: {
+                    color: "#c4d6dc",
+                    font: {
+                        size: 11
+                    }
+                }
+            }
+        },
+
         scales: {
+            x: {
+                ticks: {
+                    color: "#a8bec5",
+                    maxTicksLimit: 6
+                },
+                grid: {
+                    color: "rgba(140, 166, 174, 0.10)"
+                }
+            },
+
             y: {
                 min: 0,
-                max: 50
+                max: 50,
+
+                ticks: {
+                    color: "#a8bec5",
+                    stepSize: 10
+                },
+
+                grid: {
+                    color: "rgba(140, 166, 174, 0.15)"
+                }
             }
         }
     }
@@ -178,12 +215,13 @@ const graphique = new Chart(contexte, {
 async function actualiserGraphique() {
     try {
         const reponse = await fetch(`${API_URL}/parking`);
+
         if (!reponse.ok) throw new Error("Erreur API");
 
         const donnees = await reponse.json();
 
         graphique.data.labels.push(
-            new Date().toLocaleTimeString()
+            new Date().toLocaleTimeString("fr-FR")
         );
 
         graphique.data.datasets[0].data.push(
@@ -204,6 +242,7 @@ async function actualiserGraphique() {
 }
 
 actualiserGraphique();
+
 
 // =====================================
 // 4. SURVEILLANCE DU BACKEND
@@ -231,8 +270,9 @@ async function verifierConnexion() {
 
 verifierConnexion();
 
+
 // =====================================
-// 5. HISTORIQUE DES ÉVÉNEMENTS IoT
+// 5. HISTORIQUE DES ARRIVÉES ET DÉPARTS
 // =====================================
 
 async function actualiserEvenements() {
@@ -265,7 +305,7 @@ async function actualiserEvenements() {
                     </div>
 
                     <span class="evenement-badge ${arrivee ? "arrivee" : "depart"}">
-                        ${arrivee ? "Occupée" : "Libérée"}
+                        ${arrivee ? "Occupée" : "Libre"}
                     </span>
                 </div>
             `;
@@ -307,8 +347,9 @@ setInterval(() => {
     actualiserEvenements();
 }, 30000);
 
+
 // =====================================
-// 6. CARTE LEAFLET + OPENSTREETMAP
+// 6. LOCALISATION DU PARKING
 // =====================================
 
 const carte = L.map("carte-parking").setView([31.63, -8.01], 15);
@@ -326,11 +367,12 @@ async function actualiserMarqueur() {
         const donnees = await reponse.json();
 
         marqueur.bindPopup(`
-            <strong>🚗 SmartPark 360</strong><br>
+            <strong>SmartPark 360</strong><br>
             🟢 Places libres : ${donnees.places_libres}<br>
             🔴 Places occupées : ${donnees.places_occupees}<br>
-            🅿️ Total : ${donnees.total_places}
+            Capacité totale : ${donnees.total_places} places
         `);
+
     } catch (erreur) {
         console.error("Erreur carte :", erreur);
     }
@@ -339,6 +381,11 @@ async function actualiserMarqueur() {
 actualiserMarqueur();
 
 window.addEventListener("parking-change", actualiserMarqueur);
+
+
+// =====================================
+// 7. PRÉVISION D'OCCUPATION
+// =====================================
 
 async function chargerPrediction() {
     try {
@@ -371,17 +418,17 @@ async function chargerPrediction() {
             data.places_libres_predites;
 
         document.getElementById("ai-rate").textContent =
-            data.taux_occupation_predit + " %";
+            Math.round(data.taux_occupation_predit) + " %";
 
         document.getElementById("ai-message").textContent =
-            "Prédiction pour " +
-            data.date_prediction.replace("T", " ");
+            "Prévision pour le " +
+            new Date(data.date_prediction).toLocaleString("fr-FR");
 
     } catch (erreur) {
         reinitialiserPrediction();
 
         document.getElementById("ai-message").textContent =
-            "Prédiction indisponible";
+            "Prévision temporairement indisponible";
     }
 }
 
@@ -395,6 +442,12 @@ function reinitialiserPrediction() {
 chargerPrediction();
 
 setInterval(chargerPrediction, 5000);
+
+
+// =====================================
+// 8. SUIVI DES PRÉVISIONS
+// =====================================
+
 let graphiqueIA = null;
 
 async function chargerComparaisonIA() {
@@ -423,7 +476,8 @@ async function chargerComparaisonIA() {
         ) / data.length;
 
         document.getElementById("ai-mae").textContent =
-            "Erreur moyenne : " + mae.toFixed(2) + " places";
+            "Écart moyen de prévision : " +
+            mae.toFixed(2).replace(".", ",") + " places";
 
         if (graphiqueIA) {
             graphiqueIA.data.labels = labels;
@@ -437,8 +491,10 @@ async function chargerComparaisonIA() {
             document.getElementById("aiComparisonChart"),
             {
                 type: "line",
+
                 data: {
                     labels: labels,
+
                     datasets: [
                         {
                             label: "Occupation réelle",
@@ -447,7 +503,7 @@ async function chargerComparaisonIA() {
                             tension: 0.3
                         },
                         {
-                            label: "Prédiction IA",
+                            label: "Occupation prévue",
                             data: predictions,
                             borderColor: "#fbbf24",
                             borderDash: [6, 4],
@@ -455,12 +511,49 @@ async function chargerComparaisonIA() {
                         }
                     ]
                 },
+
                 options: {
                     responsive: true,
+
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: "#c4d6dc",
+                                font: {
+                                    size: 10
+                                },
+                                boxWidth: 20
+                            }
+                        }
+                    },
+
                     scales: {
+                        x: {
+                            ticks: {
+                                color: "#a8bec5",
+                                maxTicksLimit: 6,
+                                font: {
+                                    size: 10
+                                }
+                            },
+
+                            grid: {
+                                color: "rgba(140, 166, 174, 0.10)"
+                            }
+                        },
+
                         y: {
                             min: 0,
-                            max: 50
+                            max: 50,
+
+                            ticks: {
+                                color: "#a8bec5",
+                                stepSize: 10
+                            },
+
+                            grid: {
+                                color: "rgba(140, 166, 174, 0.15)"
+                            }
                         }
                     }
                 }
@@ -468,7 +561,7 @@ async function chargerComparaisonIA() {
         );
 
     } catch (erreur) {
-        console.error("Erreur graphique IA :", erreur);
+        console.error("Erreur graphique des prévisions :", erreur);
     }
 }
 

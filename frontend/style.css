@@ -20,7 +20,7 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background: #091419;
+    background: var(--bg);
     color: var(--text);
     font-family: 'Inter', Arial, sans-serif;
 }
@@ -115,6 +115,7 @@ body {
 .panel-heading h2 {
     margin: 8px 0;
     font-size: 23px;
+    font-weight: 700;
 }
 
 .section-header p {
@@ -254,7 +255,7 @@ body {
     background: #c6b36d;
 }
 
-/* PANNEAU DE CONTROLE */
+/* TABLEAU DE BORD */
 
 .panel-heading {
     margin-bottom: 22px;
@@ -277,7 +278,7 @@ body {
 
 .stat-card h3 {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
     margin: 0;
 }
@@ -319,12 +320,15 @@ body {
 .graph-section h2,
 .historique-section h2 {
     margin: 0 0 18px;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 600;
 }
 
 .graph-section canvas {
     max-height: 240px;
 }
+
+/* HISTORIQUE DES ARRIVÉES ET DÉPARTS */
 
 #liste-evenements {
     display: flex;
@@ -332,6 +336,27 @@ body {
     gap: 9px;
     max-height: 330px;
     overflow-y: auto;
+    padding-right: 5px;
+    scrollbar-width: thin;
+    scrollbar-color: #35515a #172d35;
+}
+
+#liste-evenements::-webkit-scrollbar {
+    width: 6px;
+}
+
+#liste-evenements::-webkit-scrollbar-track {
+    background: #172d35;
+    border-radius: 10px;
+}
+
+#liste-evenements::-webkit-scrollbar-thumb {
+    background: #35515a;
+    border-radius: 10px;
+}
+
+#liste-evenements::-webkit-scrollbar-thumb:hover {
+    background: #36dfd1;
 }
 
 .evenement {
@@ -369,16 +394,148 @@ body {
 }
 
 .evenement-badge.arrivee {
-    background: rgba(69, 217, 160, 0.13);
-    color: #86efac;
+    background: rgba(242, 120, 130, 0.15);
+    color: var(--red);
 }
 
 .evenement-badge.depart {
-    background: rgba(54, 223, 209, 0.13);
-    color: #67e8f9;
+    background: rgba(69, 217, 160, 0.13);
+    color: var(--green);
 }
 
-/* RESPONSIVE */
+/* VISUALISATION 3D */
+
+#parking-3d {
+    width: 100%;
+    height: 650px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#parking-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#parking-grid[hidden] {
+    display: none;
+}
+
+/* LOCALISATION DU PARKING */
+
+.carte-section {
+    margin-bottom: 24px;
+    padding: 20px;
+    background: #142b33;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.carte-section h3 {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 16px;
+}
+
+.carte-section p {
+    color: var(--muted);
+    margin-bottom: 16px;
+}
+
+#carte-parking {
+    width: 100%;
+    height: 350px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* PRÉVISIONS D'OCCUPATION */
+
+.ai-prediction {
+    background: #142830;
+    border: 1px solid #23454f;
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 24px;
+}
+
+.ai-prediction h2 {
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.ai-prediction > p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ai-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.ai-stat {
+    background: #172f3b;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.ai-stat span {
+    display: block;
+    min-height: 34px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ai-stat h3 {
+    color: var(--accent);
+    font-size: 26px;
+    margin: 10px 0 0;
+}
+
+#ai-free {
+    color: var(--green);
+}
+
+#ai-message {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+.ai-chart {
+    margin-top: 24px;
+    padding: 16px;
+    background: #172f3b;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.ai-chart h3 {
+    margin: 0 0 20px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#ai-mae {
+    margin: 16px 0 0;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ADAPTATION AUX DIFFÉRENTES TAILLES D'ÉCRAN */
 
 @media (max-width: 1050px) {
     .dashboard {
@@ -427,103 +584,16 @@ body {
         font-size: 8px;
         padding: 12px 4px;
     }
-}
-#parking-3d {
-    width: 100%;
-    height: 650px;
-    border-radius: 12px;
-    overflow: hidden;
-}
 
-#parking-3d canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
+    .ai-prediction {
+        padding: 14px;
+    }
 
-#parking-grid[hidden] {
-    display: none;
-}
-/* Carte interactive du parking */
-.carte-section {
-    margin-bottom: 24px;
-    padding: 20px;
-    background: #142b33;
-    border: 1px solid #29434b;
-    border-radius: 14px;
-}
+    .ai-stat {
+        padding: 12px;
+    }
 
-.carte-section h3 {
-    color: #e5f4f5;
-    margin-bottom: 8px;
-}
-
-.carte-section p {
-    color: #8caeb8;
-    margin-bottom: 16px;
-}
-
-#carte-parking {
-    width: 100%;
-    height: 350px;
-    border-radius: 12px;
-    overflow: hidden;
-}
-.ai-prediction {
-    background: #142830;
-    border: 1px solid #23454f;
-    border-radius: 18px;
-    padding: 24px;
-    margin-top: 24px;
-}
-
-.ai-prediction h2 {
-    color: #2dd4bf;
-    margin-bottom: 8px;
-}
-
-.ai-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 20px;
-}
-
-.ai-stat {
-    background: #172f3b;
-    border-radius: 12px;
-    padding: 20px;
-}
-
-.ai-stat span {
-    color: #94a3b8;
-    font-size: 14px;
-}
-
-.ai-stat h3 {
-    color: #2dd4bf;
-    font-size: 28px;
-    margin-top: 10px;
-}
-
-#ai-message {
-    color: #94a3b8;
-    margin-top: 20px;
-}
-.ai-chart {
-    margin-top: 24px;
-    padding: 16px;
-    background: #172f3b;
-    border-radius: 12px;
-}
-
-.ai-chart h3 {
-    margin-bottom: 20px;
-    color: #e2e8f0;
-}
-
-#ai-mae {
-    margin-top: 16px;
-    color: #2dd4bf;
-    font-weight: bold;
+    .ai-stat h3 {
+        font-size: 22px;
+    }
 }
